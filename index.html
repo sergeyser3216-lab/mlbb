@@ -20,6 +20,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--card)
 .hex{width:76px;height:84px;margin:0 auto 8px;display:grid;place-items:center;font-size:32px;font-weight:700;background:var(--gold);color:var(--bg);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 small{display:block;color:var(--dim)}
 .row{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}a{display:block;color:var(--gold)}
 video{width:100%;border-radius:8px;margin-top:8px}
 .good{color:var(--green)}.bad{color:var(--red)}
 </style>
@@ -29,12 +30,12 @@ video{width:100%;border-radius:8px;margin-top:8px}
 <script>
 // ВИДЕО: положи файл в репозиторий с именем из поля v, например layla_1.mp4
 const heroes = [
- {id:"layla", name:"Лейла", role:"Стрелок",
+ {id:"layla", yt:[["8Ge9rM0U8IM","Гайд на русском (старый)"],["AmOlTr8CjPE","Сборка и эмблемы 2026 (англ.)"]], name:"Лейла", role:"Стрелок",
   skills:[["Пассивка: Malefic Gun","layla_p"],["1: Malefic Bomb","layla_1"],["2: Void Projectile","layla_2"],["Ульта: Destruction Rush","layla_u"]],
   build:["swift","wind","fury","scarlet","roar","bod"],
   good:"медленных танков и бойцов без рывков", bad:"Сэйбера, Натальи, Ланселота",
   tip:"Держись за танком и бей издалека."},
- {id:"tigreal", name:"Тигрил", role:"Танк",
+ {id:"tigreal", yt:[["LYOV1lgZ9bA","Игра за Тигрила 2026 (индонезийский)"],["tOOKChFccxU","Геймплей и сборка 2026"]], name:"Тигрил", role:"Танк",
   skills:[["Пассивка: Fearless","tigreal_p"],["1: Attack Wave","tigreal_1"],["2: Sacred Hammer","tigreal_2"],["Ульта: Implosion","tigreal_u"]],
   build:["tough","dom","athena","antique","immo"],
   good:"врагов, которые стоят кучно", bad:"Дигги и героев, снимающих контроль",
@@ -55,7 +56,8 @@ const items = {
 };
 const app = document.getElementById("app");
 const tg = window.Telegram && Telegram.WebApp;
-const video = n => `<video src="${n}.mp4" controls playsinline preload="metadata" onerror="this.outerHTML='<small>Видео скоро будет</small>'"></video>`;
+const video = n => `<video src="${n}.mp4" controls playsinline preload="metadata" onerror="this.remove()"></video>`;
+const youtube = ([id,t]) => `<p>${t}</p><iframe src="https://www.youtube.com/embed/${id}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe><a href="https://youtu.be/${id}" target="_blank">Открыть на YouTube</a>`;
 const item = k => `<button class="row" onclick="openItem('${k}')">${items[k][0]}<small>${items[k][1]}</small></button>`;
 const tabs = t => `<h1>Обучение MLBB</h1><div class="tabs">
  <button class="${t=="h"?"on":""}" onclick="home()">Герои</button>
@@ -73,7 +75,7 @@ function home(){
 function shop(){ screen(tabs("i") + Object.keys(items).map(item).join("")); }
 function openHero(id){
   const h = heroes.find(x => x.id == id);
-  screen(`<h1>${h.name}</h1><h2>Навыки</h2>` +
+  screen(`<h1>${h.name}</h1><h2>Видео</h2>` + h.yt.map(youtube).join("") + `<h2>Навыки</h2>` +
     h.skills.map(([n,v]) => `<div>${n}${video(v)}</div>`).join("") +
     `<h2>Сборка</h2>` + h.build.map(item).join("") +
     `<h2>Контрпики</h2><p class="good">Хорош против: ${h.good}</p><p class="bad">Тяжело против: ${h.bad}</p>` +
