@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обучение MLBB</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#141b3a;--card:#222c5c;--text:#f2f4ff;--dim:#a9b2e0;--gold:#ffc857;--red:#ff8a80;--green:#7ee2a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;padding:16px}
+h1{font-size:26px;margin:4px 0 16px}
+h2{font-size:18px;margin:24px 0 8px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--card);border-radius:12px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px}
+.tabs .on{background:var(--gold);color:#1c1600;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero{padding:18px 8px}
+.hex{width:76px;height:84px;margin:0 auto 8px;display:grid;place-items:center;font-size:32px;font-weight:700;background:var(--gold);color:var(--bg);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+small{display:block;color:var(--dim)}
+.row{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}a{display:block;color:var(--gold)}
+video{width:100%;border-radius:8px;margin-top:8px}
+.good{color:var(--green)}.bad{color:var(--red)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ВИДЕО: положи файл в репозиторий с именем из поля v, например layla_1.mp4
+const heroes = [
+ {id:"layla", yt:[["8Ge9rM0U8IM","Гайд на русском (старый)"],["AmOlTr8CjPE","Сборка и эмблемы 2026 (англ.)"]], name:"Лейла", role:"Стрелок",
+  skills:[["Пассивка: Malefic Gun","layla_p"],["1: Malefic Bomb","layla_1"],["2: Void Projectile","layla_2"],["Ульта: Destruction Rush","layla_u"]],
+  build:["swift","wind","fury","scarlet","roar","bod"],
+  good:"медленных танков и бойцов без рывков", bad:"Сэйбера, Натальи, Ланселота",
+  tip:"Держись за танком и бей издалека."},
+ {id:"tigreal", yt:[["LYOV1lgZ9bA","Игра за Тигрила 2026 (индонезийский)"],["tOOKChFccxU","Геймплей и сборка 2026"]], name:"Тигрил", role:"Танк",
+  skills:[["Пассивка: Fearless","tigreal_p"],["1: Attack Wave","tigreal_1"],["2: Sacred Hammer","tigreal_2"],["Ульта: Implosion","tigreal_u"]],
+  build:["tough","dom","athena","antique","immo"],
+  good:"врагов, которые стоят кучно", bad:"Дигги и героев, снимающих контроль",
+  tip:"Заходи из кустов: вспышка и ульта по нескольким врагам."}
+];
+const items = {
+ swift:["Swift Boots","Скорость атаки и передвижения."],
+ wind:["Windtalker","Скорость атаки, помогает зачищать волны."],
+ fury:["Berserker's Fury","Усиливает критический урон."],
+ scarlet:["Scarlet Phantom","Скорость атаки и шанс крита."],
+ roar:["Malefic Roar","Пробивает физическую защиту."],
+ bod:["Blade of Despair","Много физической атаки, сильнее по раненым."],
+ tough:["Tough Boots","Магическая защита, короче контроль."],
+ dom:["Dominance Ice","Против лечения и скорости атаки."],
+ athena:["Athena's Shield","Против магического взрывного урона."],
+ antique:["Antique Cuirass","Снижает физическую атаку врага."],
+ immo:["Immortality","Воскрешает после смерти."]
+};
+const app = document.getElementById("app");
+const tg = window.Telegram && Telegram.WebApp;
+const video = n => `<video src="${n}.mp4" controls playsinline preload="metadata" onerror="this.remove()"></video>`;
+const youtube = ([id,t]) => `<p>${t}</p><iframe src="https://www.youtube.com/embed/${id}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe><a href="https://youtu.be/${id}" target="_blank">Открыть на YouTube</a>`;
+const item = k => `<button class="row" onclick="openItem('${k}')">${items[k][0]}<small>${items[k][1]}</small></button>`;
+const tabs = t => `<h1>Обучение MLBB</h1><div class="tabs">
+ <button class="${t=="h"?"on":""}" onclick="home()">Герои</button>
+ <button class="${t=="i"?"on":""}" onclick="shop()">Предметы</button></div>`;
+let back = null;
+function screen(html, prev){
+  app.innerHTML = (prev ? '<button class="row" onclick="back()">Назад</button>' : "") + html;
+  back = prev; scrollTo(0,0);
+  if (tg && tg.BackButton) prev ? tg.BackButton.show() : tg.BackButton.hide();
+}
+function home(){
+  screen(tabs("h") + '<div class="grid">' + heroes.map(h =>
+    `<button class="hero" onclick="openHero('${h.id}')"><div class="hex">${h.name[0]}</div>${h.name}<small>${h.role}</small></button>`).join("") + "</div>");
+}
+function shop(){ screen(tabs("i") + Object.keys(items).map(item).join("")); }
+function openHero(id){
+  const h = heroes.find(x => x.id == id);
+  screen(`<h1>${h.name}</h1><h2>Видео</h2>` + h.yt.map(youtube).join("") + `<h2>Навыки</h2>` +
+    h.skills.map(([n,v]) => `<div>${n}${video(v)}</div>`).join("") +
+    `<h2>Сборка</h2>` + h.build.map(item).join("") +
+    `<h2>Контрпики</h2><p class="good">Хорош против: ${h.good}</p><p class="bad">Тяжело против: ${h.bad}</p>` +
+    `<h2>Совет</h2><p>${h.tip}</p>`, home);
+}
+function openItem(k){
+  const prevHtml = app.innerHTML, prevBack = back;
+  screen(`<h1>${items[k][0]}</h1><p>${items[k][1]}</p>${video(k)}`, () => { app.innerHTML = prevHtml; back = prevBack; if (tg && !prevBack) tg.BackButton.hide(); });
+}
+if (tg) { tg.ready(); tg.expand(); tg.BackButton.onClick(() => back && back()); }
+home();
+</script>
+</body>
+</html>
